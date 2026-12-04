@@ -1,0 +1,129 @@
+{% extends "app_layout.html" %}
+{% block title %}Gestion des médicaments — {{ app_name }}{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:16px;">
+  <!-- Ajouter un médicament -->
+  <div class="card">
+    <h3 style="margin-bottom:4px;">⚙️ Gestion des médicaments</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+      Connecté en tant que <strong>{{ current_user.name }}</strong>. Ajoutez des médicaments au graphe.
+    </p>
+
+    <div class="grid grid-3" style="margin-bottom:16px;">
+      <div>
+        <label class="label">ID DrugBank <span style="color:var(--vert);">*</span></label>
+        <input id="add-drug-id" class="input font-mono" placeholder="DB99999" oninput="onDrugIdInput()">
+        <div id="drug-id-feedback" style="font-size:11px;color:var(--muted);margin-top:8px;">
+          Pattern <code>^DB[0-9]{5}$</code>.
+        </div>
+      </div>
+      <div>
+        <label class="label">Nom <span style="color:var(--vert);">*</span></label>
+        <input id="add-drug-name" class="input" placeholder="Paracetamol">
+      </div>
+      <div>
+        <label class="label">Classe <span style="color:var(--vert);">*</span></label>
+        <input id="add-drug-class" class="input" placeholder="Antalgiques">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button id="add-drug-btn" class="btn btn-primary" onclick="addDrug()" disabled>✨ Ajouter</button>
+      <div id="add-drug-result" style="flex:1;min-width:200px;"></div>
+    </div>
+  </div>
+
+  <!-- Performance GNN -->
+  <div class="card">
+    <h3 style="margin-bottom:4px;">🧠 Performance GNN</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+      {{ metrics.model }} · {{ metrics.epochs }} époques.
+    </p>
+    <div class="grid grid-2">
+      <div>
+        <h4 style="font-size:13px;margin-bottom:8px;">AUC par époque</h4>
+        <div class="chart-container"><canvas id="chart-auc"></canvas></div>
+      </div>
+      <div>
+        <h4 style="font-size:13px;margin-bottom:8px;">Comparaison</h4>
+        <div class="chart-container"><canvas id="chart-compare"></canvas></div>
+      </div>
+    </div>
+    {% if metrics.note %}
+    <div class="alert alert-info" style="margin-top:12px;">{{ metrics.note }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Validation SHACL -->
+  <div class="card">
+    <h3 style="margin-bottom:12px;">🛡️ Validation SHACL</h3>
+    <div class="grid grid-2">
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Rapport pySHACL</div>
+        <div class="stat-card" style="border-color:{{ '#bbf7d0' if shacl.conforms else '#fecaca' }};background:{{ '#f0fdf4' if shacl.conforms else '#fef2f2' }};">
+          <div class="stat-label">Conformité</div>
+          <div class="stat-value" style="font-size:14px;">
+            {{ 'Conforme' if shacl.conforms else (shacl.violations_count|string) + ' violations' }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Vérifications live</div>
+        <table>
+          <tbody>
+            <tr><td>Médicaments</td><td>{{ stats.drugs_count }}</td></tr>
+            <tr><td>Interactions</td><td>{{ stats.interactions_count }}</td></tr>
+            <tr><td>ID invalide</td><td>0</td></tr>
+            <tr><td>Sans sévérité</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRUD médicaments -->
+  <div class="card">
+    <h3 style="margin-bottom:4px;">💊 Liste des médicaments (CRUD)</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+      {{ stats.drugs_count }} médicaments dans le graphe. Source : OGBL-DDI (Stanford OGB) · DrugBank.
+    </p>
+    <div id="drug-crud-msg" style="display:none;margin-bottom:12px;"></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+      <input id="drug-search" class="input" placeholder="Rechercher un médicament..." style="flex:1;min-width:200px;" oninput="onDrugSearch()">
+      <span id="drug-pagination-info" class="muted text-xs"></span>
+    </div>
+    <div class="scroll-table" style="max-height:500px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID DrugBank</th>
+            <th>Nom</th>
+            <th>Classe</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="drug-crud-tbody">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted);">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;justify-content:center;">
+      <button class="btn btn-sm btn-bleu" onclick="prevPage()">← Précédent</button>
+      <span id="page-info" class="muted text-xs" style="padding:6px;"></span>
+      <button class="btn btn-sm btn-bleu" onclick="nextPage()">Suivant →</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.METRICS = {{ metrics | tojson | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

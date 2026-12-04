@@ -1,0 +1,99 @@
+{% extends "app_layout.html" %}
+{% block title %}Tableau de bord — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding-top:16px;">
+  <!-- Bannière de bienvenue -->
+  <div class="welcome-banner">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span style="font-size:24px;">{{ '🛡️' if current_user.is_admin else '👋' }}</span>
+      <h2>Bonjour, {{ current_user.name }}</h2>
+    </div>
+    <p>
+      Bienvenue sur DDI-KG, la plateforme de pharmacovigilance intelligente.
+      {% if current_user.is_admin %}
+      Vous êtes connecté en tant qu'administrateur avec un accès complet à la gestion des médicaments et des utilisateurs.
+      {% else %}
+      Vous êtes connecté en tant que pharmacien. Explorez le graphe, testez les interactions et obtenez des prédictions par IA.
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- Cartes "Pourquoi utiliser DDI-KG ?" -->
+  <div class="card">
+    <h3 style="margin-bottom:4px;">⚕ Pourquoi utiliser DDI-KG ?</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">L'importance de cette application dans un centre de santé ou une pharmacie.</p>
+    <div class="grid grid-auto">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--rouge-bg);color:var(--rouge-fonce);">🛡️</div>
+        <div>
+          <h4 style="font-size:13px;margin-bottom:4px;">Détection d'interactions médicamenteuses</h4>
+          <p style="font-size:11px;color:var(--muted);line-height:1.5;">Identifiez les interactions potentielles entre médicaments avant prescription ou dispensation, réduisant les risques pour les patients.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--vert-bg);color:var(--vert-fonce);">🌐</div>
+        <div>
+          <h4 style="font-size:13px;margin-bottom:4px;">Graphe de connaissances sémantique</h4>
+          <p style="font-size:11px;color:var(--muted);line-height:1.5;">Un graphe RDF/OWL structure les médicaments, classes pharmacologiques et interactions documentées, requêtable via SPARQL.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--orange-bg);color:var(--orange-fonce);">🧠</div>
+        <div>
+          <h4 style="font-size:13px;margin-bottom:4px;">Prédiction par intelligence artificielle</h4>
+          <p style="font-size:11px;color:var(--muted);line-height:1.5;">Le modèle GraphSAGE prédit les interactions inconnues en apprenant les patterns structurels du graphe de médicaments.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--violet-bg);color:var(--violet-fonce);">🔄</div>
+        <div>
+          <h4 style="font-size:13px;margin-bottom:4px;">Raisonnement symbolique</h4>
+          <p style="font-size:11px;color:var(--muted);line-height:1.5;">Le raisonneur OWLRL infère de nouvelles connaissances (symétrie, transitivité, hiérarchie de classes) à partir de l'ontologie.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="grid grid-2" style="margin-bottom:24px;">
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="stat-label">Médicaments</span>
+        <div style="padding:6px;border-radius:6px;background:var(--vert-bg);font-size:16px;">💊</div>
+      </div>
+      <div class="stat-value">{{ "{:,}".format(stats.drugs_count).replace(",", " ") }}</div>
+    </div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="stat-label">Interactions</span>
+        <div style="padding:6px;border-radius:6px;background:var(--bleu-bg);font-size:16px;">🔗</div>
+      </div>
+      <div class="stat-value">{{ "{:,}".format(stats.interactions_count).replace(",", " ") }}</div>
+    </div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="stat-label">Classes pharmacologiques</span>
+        <div style="padding:6px;border-radius:6px;background:var(--violet-bg);font-size:16px;">🏷️</div>
+      </div>
+      <div class="stat-value">{{ stats.classes_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="stat-label">Triplets RDF</span>
+        <div style="padding:6px;border-radius:6px;background:var(--muted-bg);font-size:16px;">📊</div>
+      </div>
+      <div class="stat-value">{{ "{:,}".format(stats.triples_rdf).replace(",", " ") }}</div>
+    </div>
+  </div>
+
+  <!-- Les actions rapides sont maintenant dans le footer, accessibles sur toutes les pages -->
+
+  {% if not current_user.is_admin %}
+  <div class="alert alert-info" style="margin-top:16px;">
+    <strong>ℹ️ Information</strong><br>
+    En tant que pharmacien, vous avez accès à la consultation et à l'analyse du graphe. L'ajout de médicaments et la gestion des utilisateurs sont réservés aux administrateurs.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

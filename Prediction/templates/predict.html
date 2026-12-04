@@ -1,0 +1,81 @@
+{% extends "app_layout.html" %}
+{% block title %}Prédiction GNN — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding-top:16px;">
+  <!-- Lien vers le parcours des 3000 interactions -->
+  <div class="card" style="background:linear-gradient(135deg,var(--bleu-bg),var(--violet-bg));border-color:var(--bleu-clair);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div>
+      <h3 style="margin-bottom:4px;">🔗 Parcourir les 3 000 interactions documentées</h3>
+      <p style="font-size:12px;color:var(--fg-soft);">Consultez toutes les interactions du graphe de connaissances, filtrez par sévérité et testez-les en un clic.</p>
+    </div>
+    <a href="{{ url_for('predict.interactions_view') }}" class="btn btn-bleu">🔗 Ouvrir la liste</a>
+  </div>
+
+  <!-- Tester une interaction entre deux médicaments -->
+  <div class="card">
+    <h3 style="margin-bottom:4px;">🧪 Tester une interaction entre deux médicaments</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Sélectionnez deux médicaments (ou tirez-les au hasard).</p>
+
+    <div class="grid grid-2" style="margin-bottom:16px;">
+      <div style="position:relative;">
+        <label class="label">Médicament A</label>
+        <input id="drug-a" class="input font-mono" placeholder="DB00321" autocomplete="off"
+               oninput="updateIntSuggestions('a')" onfocus="updateIntSuggestions('a')"
+               onblur="setTimeout(function(){document.getElementById('sugg-a').style.display='none'},200)"
+               onkeydown="if(event.key==='Enter')testInteraction()">
+        <div id="sugg-a" class="suggestions" style="display:none;"></div>
+      </div>
+      <div style="position:relative;">
+        <label class="label">Médicament B</label>
+        <input id="drug-b" class="input font-mono" placeholder="DB00783" autocomplete="off"
+               oninput="updateIntSuggestions('b')" onfocus="updateIntSuggestions('b')"
+               onblur="setTimeout(function(){document.getElementById('sugg-b').style.display='none'},200)"
+               onkeydown="if(event.key==='Enter')testInteraction()">
+        <div id="sugg-b" class="suggestions" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-orange" onclick="testInteraction()">🧪 Tester l'interaction</button>
+      <button class="btn btn-bleu" onclick="pickRandomPair()">🎲 Tirage aléatoire</button>
+      <button class="btn btn-sm" onclick="clearIntInputs()" style="border:none;background:none;color:var(--muted);">Effacer</button>
+    </div>
+
+    <div id="int-error" class="alert alert-destructive" style="display:none;"></div>
+    <div id="int-result"></div>
+  </div>
+
+  <!-- Prédiction d'interactions par GNN -->
+  <div class="card">
+    <h3 style="margin-bottom:4px;">🧠 Prédiction d'interactions par GNN</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Analysez un médicament unique.</p>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end;">
+      <div style="flex:1;min-width:260px;">
+        <label class="label">Identifiant DrugBank</label>
+        <input id="drug-id" class="input" placeholder="Ex: DB00321"
+               onkeydown="if(event.key==='Enter')predict()">
+      </div>
+      <button class="btn btn-violet" onclick="predict()">✨ Analyser</button>
+    </div>
+
+    <div>
+      <label class="label muted">Suggestions :</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;" id="suggestions-predict">
+        {% for d in suggestions %}
+        <button class="btn btn-sm btn-bleu" onclick="selectDrug('{{ d.drug_id }}')">
+          {{ d.name }} <span class="muted">{{ d.drug_id }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="predict-result" style="margin-top:16px;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un compte — DDI-KG</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- ── Panneau gauche ── -->
+  <div class="login-left">
+
+    <div class="login-left-bg" style="background-image: url('{{ url_for('static', filename='assets/im.jpg') }}');"></div>
+    <div class="login-left-overlay"></div>
+
+    <div class="login-left-content">
+
+      <div class="login-logo">
+        <div class="login-logo-icon">⚕</div>
+        <div>
+          <div style="font-size:20px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,0.4);">DDI-KG</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.85);">Centre de pharmacovigilance</div>
+        </div>
+      </div>
+
+      <div class="login-hero">
+        <h2>Rejoignez la plateforme<br>DDI-KG</h2>
+        <p>
+          Créez votre compte pour accéder à l'ensemble des fonctionnalités :
+          exploration du graphe de connaissances, prédiction d'interactions
+          médicamenteuses et consultation SPARQL.
+        </p>
+
+        <!-- Avantages -->
+        <div class="login-benefits">
+          <div class="login-benefit-item">
+            <span class="login-benefit-icon">📊</span>
+            <span>Explorer le graphe RDF interactif</span>
+          </div>
+          <div class="login-benefit-item">
+            <span class="login-benefit-icon">🧠</span>
+            <span>Prédire les interactions avec GraphSAGE</span>
+          </div>
+          <div class="login-benefit-item">
+            <span class="login-benefit-icon">🔎</span>
+            <span>Interroger la base via SPARQL</span>
+          </div>
+          <div class="login-benefit-item">
+            <span class="login-benefit-icon">🔗</span>
+            <span>Accéder à 3 000+ interactions connues</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:rgba(255,255,255,0.65);">
+        <p>Projet de recherche · sans recommandation thérapeutique</p>
+        <p style="margin-top:4px;">Source : OGBL-DDI (Stanford OGB) · DrugBank</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Panneau droit (formulaire) ── -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <!-- Logo mobile uniquement -->
+      <div class="login-mobile-logo">
+        <div class="icon">⚕</div>
+        <h1 style="font-size:20px;font-weight:600;">DDI-KG</h1>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">Centre de pharmacovigilance</p>
+      </div>
+
+      <!-- En-tête -->
+      <div class="login-card-header">
+        <div class="login-card-icon" style="background: linear-gradient(135deg,var(--bleu-fonce),var(--violet-fonce));">
+          👤
+        </div>
+        <div>
+          <h2 class="login-card-title">Créer un compte</h2>
+          <p class="login-card-subtitle">Remplissez le formulaire pour vous inscrire.</p>
+        </div>
+      </div>
+
+      <div class="login-divider"></div>
+
+      <!-- Message d'erreur -->
+      {% if error %}
+      <div class="alert alert-destructive" style="margin-bottom:20px;">
+        <strong>⚠ Erreur :</strong> {{ error }}
+      </div>
+      {% endif %}
+
+      <!-- Formulaire en tableau -->
+      <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+        <table class="login-form-table">
+          <tbody>
+
+            <!-- Nom complet -->
+            <tr>
+              <th scope="row">
+                <label class="login-form-label" for="name">
+                  <span class="login-label-icon">🪪</span>
+                  Nom complet
+                </label>
+              </th>
+              <td>
+                <input
+                  id="name"
+                  name="name"
+                  class="input login-input"
+                  placeholder="Ex : Marie Dupont"
+                  autofocus
+                  autocomplete="name"
+                  value="{{ form.name if form else '' }}"
+                  required
+                >
+              </td>
+            </tr>
+
+            <!-- Identifiant -->
+            <tr>
+              <th scope="row">
+                <label class="login-form-label" for="username">
+                  <span class="login-label-icon">👤</span>
+                  Identifiant
+                </label>
+              </th>
+              <td>
+                <input
+                  id="username"
+                  name="username"
+                  class="input login-input"
+                  placeholder="Minimum 3 caractères"
+                  autocomplete="username"
+                  value="{{ form.username if form else '' }}"
+                  required
+                  minlength="3"
+                >
+                <div class="login-field-hint">Utilisé pour vous connecter.</div>
+              </td>
+            </tr>
+
+            <!-- Mot de passe -->
+            <tr>
+              <th scope="row">
+                <label class="login-form-label" for="password">
+                  <span class="login-label-icon">🔑</span>
+                  Mot de passe
+                </label>
+              </th>
+              <td>
+                <div class="login-password-wrap">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="input login-input"
+                    placeholder="Minimum 6 caractères"
+                    autocomplete="new-password"
+                    required
+                    minlength="6"
+                    oninput="checkStrength(this.value)"
+                  >
+                  <button type="button" class="login-eye-btn" onclick="togglePwd('password','eye1')" title="Afficher">
+                    <span id="eye1">👁</span>
+                  </button>
+                </div>
+                <!-- Jauge de force -->
+                <div class="pwd-strength-bar" id="pwd-bar">
+                  <div class="pwd-strength-fill" id="pwd-fill"></div>
+                </div>
+                <div class="pwd-strength-label" id="pwd-label"></div>
+              </td>
+            </tr>
+
+            <!-- Confirmation -->
+            <tr>
+              <th scope="row">
+                <label class="login-form-label" for="confirm">
+                  <span class="login-label-icon">✅</span>
+                  Confirmation
+                </label>
+              </th>
+              <td>
+                <div class="login-password-wrap">
+                  <input
+                    id="confirm"
+                    name="confirm"
+                    type="password"
+                    class="input login-input"
+                    placeholder="Répétez le mot de passe"
+                    autocomplete="new-password"
+                    required
+                    oninput="checkMatch()"
+                  >
+                  <button type="button" class="login-eye-btn" onclick="togglePwd('confirm','eye2')" title="Afficher">
+                    <span id="eye2">👁</span>
+                  </button>
+                </div>
+                <div class="login-field-hint" id="match-hint"></div>
+              </td>
+            </tr>
+
+            <!-- Bouton -->
+            <tr>
+              <td colspan="2" class="login-submit-cell">
+                <button type="submit" class="btn btn-bleu btn-block login-submit-btn" id="submit-btn">
+                  👤&nbsp; Créer mon compte
+                </button>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </form>
+
+      <!-- Lien retour connexion -->
+      <div class="login-card-footer">
+        Déjà un compte ?
+        <a href="{{ url_for('auth.login') }}" class="login-link">Se connecter →</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ── Afficher / masquer mot de passe ── */
+  function togglePwd(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon  = document.getElementById(iconId);
+    if (input.type === 'password') { input.type = 'text';     icon.textContent = '🙈'; }
+    else                           { input.type = 'password'; icon.textContent = '👁'; }
+  }
+
+  /* ── Jauge de force du mot de passe ── */
+  function checkStrength(val) {
+    const fill  = document.getElementById('pwd-fill');
+    const label = document.getElementById('pwd-label');
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const levels = [
+      { w: '0%',   color: 'transparent', text: '' },
+      { w: '25%',  color: '#dc2626',     text: '🔴 Très faible' },
+      { w: '50%',  color: '#ea580c',     text: '🟠 Faible' },
+      { w: '75%',  color: '#facc15',     text: '🟡 Moyen' },
+      { w: '90%',  color: '#16a34a',     text: '🟢 Fort' },
+      { w: '100%', color: '#15803d',     text: '✅ Très fort' },
+    ];
+    const lvl = levels[Math.min(score, 5)];
+    fill.style.width = lvl.w;
+    fill.style.background = lvl.color;
+    label.textContent = lvl.text;
+    checkMatch();
+  }
+
+  /* ── Vérification de correspondance ── */
+  function checkMatch() {
+    const pwd     = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm').value;
+    const hint    = document.getElementById('match-hint');
+    const btn     = document.getElementById('submit-btn');
+    if (!confirm) { hint.textContent = ''; return; }
+    if (pwd === confirm) {
+      hint.textContent = '✅ Les mots de passe correspondent.';
+      hint.style.color = 'var(--vert-fonce)';
+      btn.disabled = false;
+    } else {
+      hint.textContent = '❌ Les mots de passe ne correspondent pas.';
+      hint.style.color = 'var(--rouge-fonce)';
+    }
+  }
+</script>
+
+</body>
+</html>

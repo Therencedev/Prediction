@@ -1,0 +1,41 @@
+{% extends "app_layout.html" %}
+{% block title %}Console SPARQL — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding-top:16px;">
+  <div class="card">
+    <h3 style="margin-bottom:4px;">Console SPARQL</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Interrogez le graphe de connaissances RDF.</p>
+
+    <div style="margin-bottom:12px;">
+      <label class="label">Requête d'exemple</label>
+      <select id="example-select" class="select">
+        {% for ex in examples %}
+        <option value="{{ ex.id }}">{{ ex.label }}</option>
+        {% endfor %}
+      </select>
+      <p id="example-desc" style="font-size:11px;color:var(--muted);margin-top:8px;"></p>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="label">Requête SPARQL</label>
+      <textarea id="sparql-query" class="textarea" spellcheck="false"></textarea>
+    </div>
+
+    <button class="btn btn-violet" onclick="runSparql()">🧪 Exécuter</button>
+  </div>
+
+  <div class="card" id="sparql-result-card" style="display:none;">
+    <h3 style="margin-bottom:12px;">Résultats</h3>
+    <div id="sparql-meta" style="display:flex;gap:8px;margin-bottom:12px;"></div>
+    <div id="sparql-result"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.EXAMPLE_QUERIES = {{ examples | tojson | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/sparql.js') }}"></script>
+{% endblock %}

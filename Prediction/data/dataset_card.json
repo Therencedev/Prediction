@@ -1,0 +1,27 @@
+{
+  "name": "OGBL-DDI (Open Graph Benchmark - Drug-Drug Interaction)",
+  "source": "http://snap.stanford.edu/ogb/data/linkproppred/ddi.zip",
+  "homepage": "https://ogb.stanford.edu/docs/linkprop/#ogbl-ddi",
+  "version": "OGB v1.3.6 (dataset RELEASE_v1)",
+  "license": "Le dataset OGBL-DDI est dérivé de DrugBank. DrugBank est sous licence CC BY-NC 4.0 pour usage académique; une licence commerciale est requise pour un usage commercial.",
+  "description": "Graphe de médicaments où les arêtes représentent des interactions médicamenteuses documentées. Tâche OGB : prédiction de liens, avec évaluation sur des paires positives/négatives.",
+  "statistics": {
+    "nodes": 4267,
+    "edges": 1067911,
+    "mean_degree": 500.54
+  },
+  "splits_officielles": {
+    "train": "Anciennes interactions observées.",
+    "valid": "Paires tenues secrètes pendant l'entraînement.",
+    "test": "Paires futures (à prédire)."
+  },
+  "limits": [
+    "Le graphe original ne contient pas d'attributs sur les nœuds (uniquement des indices).",
+    "Les classes pharmacologiques utilisées ici sont obtenues par clustering (communautés Louvain) à des fins de raisonnement : elles ne correspondent pas à une classification ATC officielle.",
+    "Les niveaux de sévérité sont heuristiques (basés sur les classes) et ne constituent pas un avis médical.",
+    "Projet de recherche uniquement, sans recommandation thérapeutique."
+  ],
+  "citations": [
+    "Wu et al. (2020). Open Graph Benchmark: Datasets for Machine Learning on Graphs. NeurIPS."
+  ]
+}

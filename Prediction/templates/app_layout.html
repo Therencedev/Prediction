@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="layout">
+  <!-- Barre de navigation horizontale -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <!-- Logo + titre -->
+      <div class="topbar-brand">
+        <div class="brand-icon">⚕</div>
+        <div>
+          <div class="brand-title">DDI-KG</div>
+          <div class="brand-subtitle">Centre de pharmacovigilance</div>
+        </div>
+      </div>
+
+      <!-- Menus horizontaux — couleurs Vert · Orange · Bleu · Violet -->
+      <nav class="top-nav" id="top-nav">
+        <a href="{{ url_for('dashboard.index') }}"
+           class="nav-item nav-dashboard {{ 'active' if active_view == 'dashboard' else '' }}">
+          <span style="font-size:14px;">🏠</span><span>Tableau de bord</span>
+        </a>
+        <a href="{{ url_for('graph.view') }}"
+           class="nav-item nav-graph {{ 'active' if active_view == 'graph' else '' }}">
+          <span style="font-size:14px;">📊</span><span>Graphe</span>
+        </a>
+        <a href="{{ url_for('sparql.view') }}"
+           class="nav-item nav-sparql {{ 'active' if active_view == 'sparql' else '' }}">
+          <span style="font-size:14px;">🔎</span><span>SPARQL</span>
+        </a>
+        <a href="{{ url_for('predict.view') }}"
+           class="nav-item nav-predict {{ 'active' if active_view == 'predict' else '' }}">
+          <span style="font-size:14px;">🧠</span><span>Prédiction GNN</span>
+        </a>
+        {% if current_user and current_user.is_admin %}
+        <a href="{{ url_for('admin.drugs_view') }}"
+           class="nav-item nav-admin {{ 'active' if active_view == 'admin' else '' }}">
+          <span style="font-size:14px;">⚙️</span><span>Médicaments</span>
+        </a>
+        <a href="{{ url_for('admin.users_view') }}"
+           class="nav-item nav-users {{ 'active' if active_view == 'users' else '' }}">
+          <span style="font-size:14px;">👥</span><span>Utilisateurs</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- Zone utilisateur + déconnexion -->
+      <div class="topbar-user">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="avatar" style="background:{{ current_user.avatar_color }};">
+            {{ current_user.initials }}
+          </div>
+          <div class="user-info">
+            <div class="user-name">{{ current_user.name }}</div>
+            <div class="user-role">{{ current_user.display_role }}</div>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-danger">
+          <span>⏏</span> <span>Déconnexion</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Pied de page — Actions rapides + infos projet -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <!-- Actions rapides déplacées depuis le tableau de bord -->
+      <div class="footer-actions">
+        <span class="footer-actions-label">Actions rapides :</span>
+        <a href="{{ url_for('graph.view') }}" class="footer-action-link">
+          <span>📊</span> Explorer le graphe
+        </a>
+        <a href="{{ url_for('predict.view') }}" class="footer-action-link">
+          <span>🧪</span> Tester une interaction
+        </a>
+        <a href="{{ url_for('sparql.view') }}" class="footer-action-link">
+          <span>🔎</span> Console SPARQL
+        </a>
+        <a href="{{ url_for('predict.interactions_view') }}" class="footer-action-link">
+          <span>🔗</span> 3 000 interactions
+        </a>
+      </div>
+      <!-- Infos projet -->
+      <div class="footer-info">
+        <span>Projet de recherche · ne constitue pas un avis médical.</span>
+        <span>Projet est développé par <strong>Therence</strong></span>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}

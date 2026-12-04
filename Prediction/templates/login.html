@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — DDI-KG</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    /* ── Améliorations spécifiques login ── */
+
+    /* Champs : focus vert plus accentué */
+    .login-input:focus {
+      border-color: var(--vert);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+      outline: none;
+    }
+
+    /* Bouton submit — état chargement */
+    .login-submit-btn.loading {
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .login-submit-btn .btn-spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      flex-shrink: 0;
+    }
+    .login-submit-btn.loading .btn-spinner { display: inline-block; }
+    .login-submit-btn.loading .btn-label  { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Statistiques panneau gauche */
+    .login-stats {
+      display: flex;
+      gap: 20px;
+      margin-top: 32px;
+    }
+    .login-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .login-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .login-stat-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.72);
+      font-weight: 500;
+    }
+    .login-stat-sep {
+      width: 1px;
+      background: rgba(255,255,255,0.22);
+      align-self: stretch;
+    }
+
+    /* Lien "Mot de passe oublié" */
+    .login-forgot {
+      display: block;
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .login-forgot:hover { color: var(--bleu); text-decoration: underline; }
+
+    /* Icônes SVG inline */
+    .svg-icon {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .login-label-icon .svg-icon { width: 15px; height: 15px; }
+    .login-card-icon .svg-icon  { width: 24px; height: 24px; color: white; }
+
+    /* Pastille de sécurité */
+    .login-security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--vert-fonce);
+      background: var(--vert-bg);
+      border: 1px solid var(--vert-clair);
+      border-radius: 20px;
+      padding: 3px 10px;
+      margin-bottom: 6px;
+    }
+    .login-security-badge .svg-icon { width: 12px; height: 12px; }
+
+    /* Animation d'entrée de la carte */
+    .login-card {
+      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- ══════════════ Panneau gauche ══════════════ -->
+  <div class="login-left">
+
+    <div class="login-left-bg" style="background-image: url('{{ url_for('static', filename='assets/im.jpg') }}');"></div>
+    <div class="login-left-overlay"></div>
+
+    <div class="login-left-content">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <svg class="svg-icon" style="width:28px;height:28px;color:white;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:20px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,0.4);">DDI-KG</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.85);">Centre de pharmacovigilance</div>
+        </div>
+      </div>
+
+      <!-- Texte central -->
+      <div class="login-hero">
+        <h2>Détection intelligente<br>d'interactions médicamenteuses</h2>
+        <p>
+          Plateforme web sémantique combinant un graphe de connaissances RDF/OWL,
+          un raisonneur symbolique et un modèle GNN GraphSAGE pour la prédiction
+          de liens entre médicaments.
+        </p>
+
+        <!-- Statistiques -->
+        <div class="login-stats">
+          <div class="login-stat">
+            <span class="login-stat-value">3 000+</span>
+            <span class="login-stat-label">Interactions connues</span>
+          </div>
+          <div class="login-stat-sep"></div>
+          <div class="login-stat">
+            <span class="login-stat-value">OWL 2</span>
+            <span class="login-stat-label">Ontologie RDF</span>
+          </div>
+          <div class="login-stat-sep"></div>
+          <div class="login-stat">
+            <span class="login-stat-value">GNN</span>
+            <span class="login-stat-label">GraphSAGE</span>
+          </div>
+        </div>
+
+        <!-- Badges technologie -->
+        <div class="login-tech-badges" style="margin-top:20px;">
+          <span class="login-tech-badge">RDF / OWL</span>
+          <span class="login-tech-badge">GraphSAGE</span>
+          <span class="login-tech-badge">SPARQL</span>
+          <span class="login-tech-badge">OGBL-DDI</span>
+        </div>
+      </div>
+
+      <!-- Pied du panneau -->
+      <div style="font-size:11px;color:rgba(255,255,255,0.65);">
+        <p>Projet de recherche · sans recommandation thérapeutique</p>
+        <p style="margin-top:4px;">Source : OGBL-DDI (Stanford OGB) · DrugBank</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ Panneau droit ══════════════ -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <!-- Logo mobile uniquement -->
+      <div class="login-mobile-logo">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h1 style="font-size:20px;font-weight:600;">DDI-KG</h1>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;">Centre de pharmacovigilance</p>
+      </div>
+
+      <!-- Pastille de sécurité -->
+      <div style="text-align:center;margin-bottom:16px;">
+        <span class="login-security-badge">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Connexion sécurisée
+        </span>
+      </div>
+
+      <!-- En-tête du formulaire -->
+      <div class="login-card-header">
+        <div class="login-card-icon">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="login-card-title">Connexion</h2>
+          <p class="login-card-subtitle">Authentifiez-vous pour accéder au tableau de bord.</p>
+        </div>
+      </div>
+
+      <div class="login-divider"></div>
+
+      <!-- Message d'erreur -->
+      {% if error %}
+      <div class="alert alert-destructive" style="margin-bottom:20px;">
+        <strong>Erreur :</strong> {{ error }}
+      </div>
+      {% endif %}
+
+      <!-- Formulaire -->
+      <form method="post" action="{{ url_for('auth.login') }}" id="login-form" novalidate>
+        <table class="login-form-table">
+          <tbody>
+
+            <!-- Identifiant -->
+            <tr>
+              <th scope="row">
+                <label class="login-form-label" for="username">
+                  <span class="login-label-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </span>
+                  Identifiant
+                </label>
+              </th>
+              <td>
+                <input
+                  id="username"
+                  name="username"
+                  class="input login-input"
+                  placeholder="Saisissez votre identifiant"
+                  autofocus
+                  autocomplete="username"
+                  value="{{ username if username else '' }}"
+                  required
+                >
+              </td>
+            </tr>
+
+            <!-- Mot de passe -->
+            <tr>
+              <th scope="row">
+                <label class="login-form-label" for="password">
+                  <span class="login-label-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </span>
+                  Mot de passe
+                </label>
+              </th>
+              <td>
+                <div class="login-password-wrap">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="input login-input"
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    required
+                  >
+                  <button type="button" class="login-eye-btn" onclick="togglePassword()" title="Afficher / masquer">
+                    <svg id="eye-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+                <a href="#" class="login-forgot" tabindex="-1">Mot de passe oublié ?</a>
+              </td>
+            </tr>
+
+            <!-- Bouton -->
+            <tr>
+              <td colspan="2" class="login-submit-cell">
+                <button type="submit" class="btn btn-primary btn-block login-submit-btn" id="submit-btn">
+                  <span class="btn-spinner"></span>
+                  <span class="btn-label" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+                    </svg>
+                    Se connecter
+                  </span>
+                </button>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </form>
+
+      <!-- Pied de carte -->
+      <div class="login-card-footer">
+        <span style="display:inline-flex;align-items:center;gap:5px;">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Accès réservé au personnel autorisé
+        </span>
+        <div style="margin-top:10px;">
+          Pas encore de compte ?
+          <a href="{{ url_for('auth.register') }}" class="login-link">Créer un compte →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ── Afficher / masquer le mot de passe ── */
+  const EYE_OPEN = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  const EYE_OFF  = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon  = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = EYE_OFF;
+    } else {
+      input.type = 'password';
+      icon.innerHTML = EYE_OPEN;
+    }
+  }
+
+  /* ── Animation du bouton à la soumission ── */
+  document.getElementById('login-form').addEventListener('submit', function () {
+    const btn = document.getElementById('submit-btn');
+    btn.classList.add('loading');
+  });
+</script>
+
+</body>
+</html>

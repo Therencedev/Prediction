@@ -1,0 +1,68 @@
+{% extends "app_layout.html" %}
+{% block title %}Gestion des utilisateurs — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding-top:16px;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <h3 style="margin-bottom:4px;">👥 Gestion des utilisateurs</h3>
+        <p style="font-size:12px;color:var(--muted);">
+          CRUD complet : ajouter, modifier, supprimer. Connecté en tant que <strong>{{ current_user.name }}</strong>.
+        </p>
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="toggleUserForm()">+ Ajouter</button>
+    </div>
+
+    <div id="user-msg" style="display:none;margin-bottom:12px;"></div>
+
+    <!-- Formulaire d'ajout -->
+    <div id="user-form" style="display:none;margin-bottom:16px;border:1px solid var(--border);border-radius:6px;padding:16px;background:var(--muted-bg);">
+      <h4 style="margin-bottom:12px;">Nouvel utilisateur</h4>
+      <div class="grid grid-2" style="margin-bottom:12px;">
+        <div>
+          <label class="label">Nom d'utilisateur *</label>
+          <input id="new-user-username" class="input font-mono" placeholder="pharmacien2">
+        </div>
+        <div>
+          <label class="label">Nom complet</label>
+          <input id="new-user-name" class="input" placeholder="Jean Dupont">
+        </div>
+        <div>
+          <label class="label">Mot de passe *</label>
+          <input id="new-user-password" class="input" type="password" placeholder="•••••">
+        </div>
+        <div>
+          <label class="label">Rôle</label>
+          <select id="new-user-role" class="select">
+            <option value="user">Pharmacien (lecture seule)</option>
+            <option value="admin">Administrateur (accès complet)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="addUser()">✅ Créer l'utilisateur</button>
+    </div>
+
+    <!-- Tableau des utilisateurs -->
+    <div class="scroll-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Nom</th>
+            <th>Rôle</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted);">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/users.js') }}"></script>
+{% endblock %}

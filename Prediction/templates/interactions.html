@@ -1,0 +1,80 @@
+{% extends "app_layout.html" %}
+{% block title %}Interactions — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding-top:16px;">
+  <!-- En-tête avec statistiques -->
+  <div class="card" style="background:linear-gradient(135deg,var(--bleu-bg),var(--violet-bg));border-color:var(--bleu-clair);">
+    <h3 style="margin-bottom:4px;">🔗 Interactions médicamenteuses documentées</h3>
+    <p style="font-size:12px;color:var(--fg-soft);margin-bottom:16px;">
+      Parcourez les <strong>{{ "{:,}".format(total_interactions).replace(",", " ") }}</strong> interactions
+      documentées dans le graphe de connaissances. Cliquez sur une interaction pour la tester.
+    </p>
+    <div class="grid grid-auto" style="gap:12px;">
+      {% for sev, count in severity_counts.items() %}
+      <div class="stat-card" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="stat-label">{{ sev }}</span>
+          <span class="badge-sev sev-{{ sev.lower() }}">{{ count }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
+      <div style="flex:1;min-width:240px;">
+        <label class="label">Rechercher un médicament</label>
+        <input id="int-search" class="input" placeholder="Nom ou ID DrugBank (ex: Warfarin, DB00682)…" oninput="onIntSearch()">
+      </div>
+      <div style="min-width:200px;">
+        <label class="label">Sévérité</label>
+        <select id="int-severity" class="select" onchange="onIntFilter()">
+          <option value="all">Toutes les sévérités</option>
+          {% for sev in severity_counts.keys() %}
+          <option value="{{ sev }}">{{ sev }} ({{ severity_counts[sev] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-bleu" onclick="resetFilters()">Réinitialiser</button>
+    </div>
+
+    <div id="int-msg" style="display:none;margin-bottom:12px;"></div>
+
+    <!-- Tableau des interactions -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span id="int-info" class="muted text-xs">Chargement…</span>
+    </div>
+    <div class="scroll-table" style="max-height:600px;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px;">#</th>
+            <th>Médicament A</th>
+            <th>Médicament B</th>
+            <th>Sévérité</th>
+            <th>Description</th>
+            <th style="text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="int-tbody">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Chargement des interactions…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:center;align-items:center;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-bleu" onclick="prevPage()" id="prev-btn">← Précédent</button>
+      <span id="page-info" class="muted text-xs" style="padding:6px 12px;"></span>
+      <button class="btn btn-sm btn-bleu" onclick="nextPage()" id="next-btn">Suivant →</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interactions.js') }}"></script>
+{% endblock %}

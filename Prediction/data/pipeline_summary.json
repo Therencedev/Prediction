@@ -1,0 +1,10 @@
+{
+  "elapsed_seconds": 491.9,
+  "sampled_drugs": 200,
+  "sampled_edges": 16608,
+  "shacl_conforms": true,
+  "inferred_triples": 103339,
+  "gnn_test_auc": 0.5725578390432673,
+  "gnn_test_hits20": 0.03666666666666667,
+  "baseline_auc": 0.7483295
+}
