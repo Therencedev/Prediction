@@ -17,6 +17,7 @@ from flask import Flask, redirect, url_for, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import CONFIGS
+from database import db
 from routes import register_blueprints
 
 
@@ -27,11 +28,22 @@ def create_app(config_name: str = "default") -> Flask:
     app.config.from_object(config)
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
+    # ── Initialiser SQLAlchemy ───────────────────────────────────
+    db.init_app(app)
+
     # Enregistrer les blueprints
     register_blueprints(app)
 
-    # Précharger les données au démarrage
     with app.app_context():
+        # Créer toutes les tables si elles n'existent pas
+        from models import db_models  # noqa — enregistre les modèles auprès de SQLAlchemy
+        db.create_all()
+
+        # Insérer les comptes par défaut si la base est vide
+        from models.user import user_manager
+        user_manager.seed()
+
+        # Précharger les données JSON (médicaments, interactions, etc.)
         from services.data_service import get_data_service
         get_data_service()
 
