@@ -113,3 +113,17 @@ function nextPage() {
 }
 
 document.addEventListener("DOMContentLoaded", loadInteractions);
+
+function exportInteractions(format) {
+  const params = new URLSearchParams({
+    severity: _intSeverity,
+    q: _intSearch
+  });
+  const url = `/api/predict/interactions/export/${format}?` + params.toString();
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `interactions.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
