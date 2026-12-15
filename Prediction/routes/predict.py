@@ -1,5 +1,8 @@
 """Blueprint de la prédiction d'interactions par GNN."""
-from flask import Blueprint, render_template, session, redirect, url_for, request, jsonify
+import csv
+import io
+import json as _json
+from flask import Blueprint, render_template, session, redirect, url_for, request, jsonify, Response
 
 from models.user import User
 from services.data_service import get_data_service
@@ -92,6 +95,30 @@ def test_interaction():
         verdict_color = "slate"
         verdict_icon = "❓"
     same_class = (drug_a["class"] == drug_b["class"]) and drug_a["class"] != "Autres"
+
+    # ── Journaliser le test en base de données ───────────────────
+    try:
+        from models.db_models import InteractionLog
+        from database import db
+        from models.user import User
+        user_session = session.get("user")
+        log_username = User.from_dict(user_session).username if user_session else None
+        log = InteractionLog(
+            username=log_username,
+            drug_a_id=a,
+            drug_a_name=drug_a.get("name", ""),
+            drug_b_id=b,
+            drug_b_name=drug_b.get("name", ""),
+            verdict=verdict,
+            verdict_label=verdict_label,
+            gnn_probability=gnn.get("probability") if gnn else None,
+            severity=known.get("severity") if known else None,
+        )
+        db.session.add(log)
+        db.session.commit()
+    except Exception:
+        pass  # Ne jamais bloquer le test à cause du journal
+
     return jsonify({
         "success": True,
         "drug_a": drug_a,
@@ -206,3 +233,81 @@ def list_interactions():
         "total_pages": (total + per_page - 1) // per_page,
         "severity_counts": severity_counts,
     })
+
+
+def _get_filtered_interactions(ds):
+    """Applique les mêmes filtres que list_interactions, sans pagination."""
+    severity = request.args.get("severity", "").strip()
+    search = request.args.get("q", "").strip().lower()
+    edges = ds.edges
+    if severity and severity != "all":
+        edges = [e for e in edges if e.get("severity", "") == severity]
+    if search:
+        edges = [
+            e for e in edges
+            if search in (e.get("source_name", "")).lower()
+            or search in (e.get("target_name", "")).lower()
+            or search in (e.get("source", "")).lower()
+            or search in (e.get("target", "")).lower()
+        ]
+    return edges
+
+
+@predict_bp.route("/api/predict/interactions/export/csv")
+def export_interactions_csv():
+    """
+    Export CSV de toutes les interactions filtrées (search + severity).
+    Respecte les mêmes paramètres que /api/predict/interactions.
+    """
+    user = _current_user()
+    if not user:
+        return jsonify({"success": False, "error": "Authentification requise."}), 401
+
+    ds = get_data_service()
+    edges = _get_filtered_interactions(ds)
+
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=";", quoting=csv.QUOTE_ALL)
+    writer.writerow(["#", "Drug A ID", "Drug A Name", "Drug B ID", "Drug B Name", "Severity", "Description"])
+    for i, e in enumerate(edges, start=1):
+        writer.writerow([
+            i,
+            e.get("source", ""),
+            e.get("source_name", ""),
+            e.get("target", ""),
+            e.get("target_name", ""),
+            e.get("severity", "Inconnue"),
+            e.get("description", ""),
+        ])
+
+    csv_bytes = output.getvalue().encode("utf-8-sig")  # BOM pour Excel
+    return Response(
+        csv_bytes,
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=interactions.csv"},
+    )
+
+
+@predict_bp.route("/api/predict/interactions/export/json")
+def export_interactions_json():
+    """
+    Export JSON de toutes les interactions filtrées (search + severity).
+    Respecte les mêmes paramètres que /api/predict/interactions.
+    """
+    user = _current_user()
+    if not user:
+        return jsonify({"success": False, "error": "Authentification requise."}), 401
+
+    ds = get_data_service()
+    edges = _get_filtered_interactions(ds)
+
+    payload = _json.dumps(
+        {"total": len(edges), "interactions": edges},
+        ensure_ascii=False,
+        indent=2,
+    ).encode("utf-8")
+    return Response(
+        payload,
+        mimetype="application/json",
+        headers={"Content-Disposition": "attachment; filename=interactions.json"},
+    )
