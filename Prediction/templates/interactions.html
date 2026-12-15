@@ -39,6 +39,12 @@
         </select>
       </div>
       <button class="btn btn-bleu" onclick="resetFilters()">Réinitialiser</button>
+      <button class="btn btn-sm btn-primary" onclick="exportInteractions('csv')" title="Télécharger la sélection filtrée en CSV">
+        ⬇️ CSV
+      </button>
+      <button class="btn btn-sm btn-primary" onclick="exportInteractions('json')" title="Télécharger la sélection filtrée en JSON">
+        ⬇️ JSON
+      </button>
     </div>
 
     <div id="int-msg" style="display:none;margin-bottom:12px;"></div>
