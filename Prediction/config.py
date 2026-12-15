@@ -18,6 +18,15 @@ class Config:
     STATIC_DIR = os.path.join(BASE_DIR, "static")
     TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
 
+    # ── Base de données SQLite ───────────────────────────────────
+    # Le fichier ddi_kg.db est créé automatiquement dans data/
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        "DDI_KG_DATABASE_URL",
+        "sqlite:///" + os.path.join(BASE_DIR, "data", "ddi_kg.db")
+    )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ECHO = False   # Passer à True pour voir les requêtes SQL en console
+
     # Session
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
