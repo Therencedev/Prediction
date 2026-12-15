@@ -14,6 +14,7 @@ Comptes de démonstration :
 import os
 
 from flask import Flask, redirect, url_for, session
+from extensions import db
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import CONFIGS
