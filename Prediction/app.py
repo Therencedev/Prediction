@@ -17,7 +17,6 @@ from flask import Flask, redirect, url_for, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import CONFIGS
-from database import db
 from routes import register_blueprints
 
 
