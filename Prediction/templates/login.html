@@ -230,7 +230,7 @@
       {% endif %}
 
       <!-- Formulaire -->
-      <form method="post" action="{{ url_for('auth.login') }}" id="login-form" novalidate>
+      <form method="post" action="{{ url_for('templates.login') }}" id="login-form" novalidate>
         <table class="login-form-table">
           <tbody>
 
@@ -322,7 +322,7 @@
         </span>
         <div style="margin-top:10px;">
           Pas encore de compte ?
-          <a href="{{ url_for('auth.register') }}" class="login-link">Créer un compte →</a>
+          <a href="{{ url_for('templates.register') }}" class="login-link">Créer un compte →</a>
         </div>
       </div>
 
